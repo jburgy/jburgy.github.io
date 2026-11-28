@@ -30,9 +30,10 @@ transitions).  I wondered whether [PyScript](https://pyscript.net/) was flexible
 enough to support the [dc.js](https://dc-js.github.io/dc.js/).  Turns out, it was:
 
 <iframe 
-    src="https://examples.pyscriptapps.com/dc-js-dimensional-charting-library/latest/"
+    src="https://bur.gy/blog/dc-demo/"
     width="100%"
     height="1337.5px"
+    title="dc.js dimensional charting demo"
     allow="cross-origin-isolated"
 ></iframe>
 

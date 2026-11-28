@@ -11,6 +11,7 @@ import { expect, test } from '@playwright/test';
 
 const NBODY = '/2022/03/10/what-python-slow.html'; // front matter date, not filename
 const VEG = '/2025/10/16/veg-o-matic.html';
+const VISUALIZE = '/2025/10/28/how-do-you-visualize.html';
 const ABOUT = '/about/';
 
 /** Pyodide is tens of seconds of downloads and none of these tests need it. */
@@ -48,6 +49,14 @@ test('veg-o-matic post embeds the data-grid demo, not a notebook', async ({ page
 
     await expect(page.locator('iframe[src*="data-grid"]')).toHaveCount(1);
     await expect(page.locator('iframe[src*="/lite/"]')).toHaveCount(0);
+});
+
+test('visualization post uses the owned dc.js demo', async ({ page }) => {
+    await page.route('**/blog/dc-demo/**', route => route.abort());
+    await page.goto(VISUALIZE, { waitUntil: 'domcontentloaded' });
+
+    await expect(page.locator('iframe[src*="pyscriptapps.com"]')).toHaveCount(0);
+    await expect(page.locator('iframe[src="https://bur.gy/blog/dc-demo/"]')).toHaveCount(1);
 });
 
 test('nothing still points at the retired JupyterLite instance', async ({ page }) => {
