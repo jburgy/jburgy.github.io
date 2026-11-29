@@ -172,10 +172,12 @@ packed BLAS calls above for plain `numpy` broadcasting, which is about five time
 faster for five bodies &mdash; a reminder to keep exploring alternatives.
 
 It is not instant: Pyodide has to fetch numpy and matplotlib first, then building
-the animation takes a few seconds.  Press **Run the simulation** when you are ready.
+the animation takes a few seconds.  All of that happens in a web worker, so the page stays responsive, and it only
+starts once you scroll the demo into view.
 
 <iframe
     src="https://bur.gy/blog/nbody/"
+    loading="lazy"
     width="100%"
     height="700px"
     title="Outer solar system n-body demo"
