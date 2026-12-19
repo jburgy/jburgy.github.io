@@ -163,22 +163,32 @@ what?  Let us not conflate iterating in tight inner loops with iterating in the 
 
 ### See it for yourself
 
-The demo below runs entirely in your browser, through
-[PyScript](https://pyscript.net/).  It integrates the outer solar system for
-20,000 steps, then animates the result with
-[matplotlib](https://matplotlib.org/).  Its
-[source](https://github.com/jburgy/blog/blob/main/fun/nbody_demo.py) swaps the
+The demo below runs entirely in your browser through
+[Pyodide](https://pyodide.org/).  It integrates the outer solar system for
+20,000 steps, then renders the animated result with SVG.  Its
+[source](https://github.com/jburgy/blog/blob/main/fun/nbody_worker.py) swaps the
 packed BLAS calls above for plain `numpy` broadcasting, which is about five times
 faster for five bodies &mdash; a reminder to keep exploring alternatives.
 
-It is not instant: Pyodide has to fetch numpy and matplotlib first, then building
-the animation takes a few seconds.  All of that happens in a web worker, so the page stays responsive, and it only
-starts once you scroll the demo into view.
+It is not instant: Pyodide has to fetch `numpy` first.  That work happens in a web
+worker and only starts when the demo scrolls into view, so the rest of the page
+stays responsive.
 
-<iframe
-    src="https://bur.gy/blog/nbody/"
-    loading="lazy"
-    width="100%"
-    height="700px"
-    title="Outer solar system n-body demo"
-></iframe>
+<link rel="stylesheet" href="https://bur.gy/blog/nbody/nbody.css">
+<div class="nbody-demo">
+    <p id="nbody-status" role="status">Loading Python&hellip;</p>
+    <svg id="nbody-anim" viewBox="0 0 760 570" tabindex="0" role="img"
+         aria-label="Animated 3D orbits of the outer solar system. Drag to rotate and use the mouse wheel to zoom.">
+        <g data-role="grid" fill="none"></g>
+        <g data-role="trails" fill="none"></g>
+        <g data-role="bodies"></g>
+    </svg>
+    <div class="controls" role="group" aria-label="Animation playback">
+        <button id="nbody-rewind" type="button" disabled>Rewind</button>
+        <button id="nbody-play" type="button" disabled>Play</button>
+        <button id="nbody-pause" type="button" disabled>Pause</button>
+    </div>
+    <input id="nbody-seek" type="range" min="0" max="0" value="0"
+           aria-label="Animation frame" disabled>
+</div>
+<script type="module" src="https://bur.gy/blog/nbody/nbody.mjs"></script>
