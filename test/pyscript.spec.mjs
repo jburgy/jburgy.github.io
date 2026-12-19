@@ -19,11 +19,14 @@ async function blockHeavyCdn(page) {
     await page.route(/pyscript\.net|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com/, route => route.abort());
 }
 
-test('n-body post embeds the owned demo, not a notebook', async ({ page }) => {
+test('n-body post embeds the owned demo directly, not an iframe', async ({ page }) => {
     await page.route('**/blog/nbody/**', route => route.abort());
     await page.goto(NBODY, { waitUntil: 'domcontentloaded' });
 
-    await expect(page.locator('iframe[src="https://bur.gy/blog/nbody/"]')).toHaveCount(1);
+    await expect(page.locator('iframe[src="https://bur.gy/blog/nbody/"]')).toHaveCount(0);
+    await expect(page.locator('.nbody-demo')).toHaveCount(1);
+    await expect(page.locator('link[href="https://bur.gy/blog/nbody/nbody.css"]')).toHaveCount(1);
+    await expect(page.locator('script[src="https://bur.gy/blog/nbody/nbody.mjs"]')).toHaveCount(1);
     await expect(page.locator('iframe[src*="/lite/"]')).toHaveCount(0);
 });
 
