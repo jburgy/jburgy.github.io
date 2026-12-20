@@ -30,11 +30,15 @@ test('n-body post embeds the owned demo directly, not an iframe', async ({ page 
     await expect(page.locator('iframe[src*="/lite/"]')).toHaveCount(0);
 });
 
-test('veg-o-matic post embeds the data-grid demo, not a notebook', async ({ page }) => {
+test('veg-o-matic post embeds the data-grid demo directly, not an iframe', async ({ page }) => {
     await blockHeavyCdn(page);
+    await page.route('**/data-grid/**', route => route.abort());
     await page.goto(VEG, { waitUntil: 'domcontentloaded' });
 
-    await expect(page.locator('iframe[src*="data-grid"]')).toHaveCount(1);
+    await expect(page.locator('iframe[src*="data-grid"]')).toHaveCount(0);
+    await expect(page.locator('.data-grid-demo data-grid[data-vfs="memdb"]')).toHaveCount(1);
+    await expect(page.locator('link[href="https://bur.gy/data-grid/demo.css"]')).toHaveCount(1);
+    await expect(page.locator('script[src="https://bur.gy/data-grid/demo.mjs"]')).toHaveCount(1);
     await expect(page.locator('iframe[src*="/lite/"]')).toHaveCount(0);
 });
 
