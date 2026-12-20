@@ -55,7 +55,10 @@ test('visualization post uses the owned dc.js demo', async ({ page }) => {
     await page.goto(VISUALIZE, { waitUntil: 'domcontentloaded' });
 
     await expect(page.locator('iframe[src*="pyscriptapps.com"]')).toHaveCount(0);
-    await expect(page.locator('iframe[src="https://bur.gy/blog/dc-demo/"]')).toHaveCount(1);
+    await expect(page.locator('iframe[src="https://bur.gy/blog/dc-demo/"]')).toHaveCount(0);
+    await expect(page.locator('.dc-demo')).toHaveCount(1);
+    await expect(page.locator('link[href="https://bur.gy/blog/dc-demo/demo.css"]')).toHaveCount(1);
+    await expect(page.locator('script[src="https://bur.gy/blog/dc-demo/demo.mjs"]')).toHaveCount(1);
 });
 
 test('nothing still points at the retired JupyterLite instance', async ({ page }) => {
