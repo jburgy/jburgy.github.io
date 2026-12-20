@@ -83,18 +83,20 @@ I had never heard of [pyodide_js](https://pyodide.org/en/stable/usage/api/js-api
 until today.  The amount of back-and-forth between Python and JavaScript reminds me of
 Robert Downey Jr's character in "Tropic Thunder" ("I'm a dude playing a dude disguised as another dude").
 
-The demo below runs entirely in your browser.  [PyScript](https://pyscript.net/)
-fetches a public dataset on traffic violations, massages it with
-[`pandas`](https://pandas.pydata.org/docs/index.html), and hands it straight to
-the web component, which uses [`@sqlite.org/sqlite-wasm`](https://sqlite.org/wasm)
-to summarize it.  Drag the attribute chips between the row and column axes.
+The demo below runs entirely in your browser.  JavaScript fetches a public dataset
+on traffic violations while [Pyodide](https://pyodide.org/) loads Python.
+A small, standard-library-only Python function reshapes the data; JavaScript
+hands it to the web component, which uses
+[`@sqlite.org/sqlite-wasm`](https://sqlite.org/wasm) to summarize it.
+Python never touches the DOM, and neither PyScript nor pandas is needed.
+Drag the attribute chips between the row and column axes.
 
-<iframe
-    src="https://bur.gy/data-grid/"
-    width="100%"
-    height="900px"
-    title="data-grid pivot demo driven from Python"
-></iframe>
+<link rel="stylesheet" href="https://bur.gy/data-grid/demo.css">
+<div class="data-grid-demo">
+    <p role="status">Loading Python&hellip;</p>
+    <data-grid data-name="violations" data-db-name="veg-o-matic" data-vfs="memdb"></data-grid>
+</div>
+<script type="module" src="https://bur.gy/data-grid/demo.mjs"></script>
 
 **Update:** this used to be a JupyterLite notebook served from `/lite`, and most
 of the fight described above was about getting cross-origin isolation to reach
@@ -102,8 +104,9 @@ inside that iframe.[^1]  It no longer is.  `<data-grid>` grew a `data-vfs`
 attribute, so the demo can ask sqlite for an in-memory database instead of OPFS
 &mdash; and without OPFS there is no `SharedArrayBuffer`, no COOP/COEP, and no
 service worker to coax into scope.  What replaced a whole JupyterLite build is
-one static page driven by PyScript.  The struggle was real; it was also, in the
-end, avoidable.
+one small demo, now embedded directly in the post using CSS, JavaScript, and
+Python assets published by `data-grid`.  The struggle was real; it was also,
+in the end, avoidable.
 
 [^1]: Strictly speaking the `coi-serviceworker` shim stopped being necessary even before that.  Once the notebook was served from `/lite` under the same origin, JupyterLite's own service worker took care of the isolation headers for the notebook app and its imports.  The page-level shim was only needed while I was still trying to fake that setup from outside the iframe.
 
