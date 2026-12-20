@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>n-body: packed BLAS vs numpy broadcasting (Pyodide)</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; max-width: 62rem; margin: 1.5rem auto; padding: 0 1rem; }
+  table { border-collapse: collapse; margin: .5rem 0 1.5rem; }
+  th, td { border: 1px solid #bbb; padding: .2rem .6rem; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  pre { background: #f4f4f4; padding: .6rem; overflow: auto; }
+  #status { font-weight: 600; }
+  textarea { width: 100%; height: 5rem; font-family: monospace; }
+</style>
+</head>
+<body>
+<h1>n-body: packed BLAS vs numpy broadcasting</h1>
+<p id="status">Starting&hellip;</p>
+<div id="out"></div>
+
+<h2>Native comparison (optional)</h2>
+<p>To separate "WASM is slower" from "scipy/f2py call overhead is high", run the identical benchmark natively and paste its JSON here:
+<a id="dl" download="nbody_bench.py">download nbody_bench.py</a>, then
+<code>python nbody_bench.py</code> (needs <code>numpy</code> and <code>scipy</code>).</p>
+<textarea id="native" placeholder="paste native JSON output here"></textarea>
+
+<script type="text/plain" id="py">
+import json
+import math
+import platform
+import sys
+import time
+
+import numpy as np
+
+
+def timeit(fn, budget=0.5):
+    """Best per-call time in microseconds (min over batches of >= 20 ms)."""
+    k = 1
+    while True:
+        t = time.perf_counter()
+        for _ in range(k):
+            fn()
+        e = time.perf_counter() - t
+        if e >= 0.02:
+            break
+        k *= 2
+    best = e / k
+    end = time.perf_counter() + budget
+    while time.perf_counter() < end:
+        t = time.perf_counter()
+        for _ in range(k):
+            fn()
+        best = min(best, (time.perf_counter() - t) / k)
+    return best * 1e6
+
+
+def make_state(n):
+    rng = np.random.default_rng(42)
+    x = rng.normal(scale=10.0, size=(3, n))
+    v = rng.normal(scale=0.05, size=(3, n))
+    m = rng.uniform(0.01, 1.0, n) * 4 * math.pi**2
+    return x, v, m
+
+
+def blas_stepper(x0, v0, m, dt=0.01):
+    """Packed-BLAS step from fun/nbody.py. x and v are F-ordered (as in the
+    original, where they are transposed views) so daxpy updates them in place."""
+    from scipy.linalg.blas import daxpy, dspr2, zhpmv, zhpr
+
+    x = np.array(x0, order="F")
+    v = np.array(v0, order="F")
+    n = x.shape[1]
+    a = np.empty(x.shape, dtype=complex)
+    jm = m * -1j
+    ap = np.empty((3, n * (n + 1) // 2), dtype=complex)
+    xxT = np.empty(ap.shape[1])
+    where = np.empty(ap.shape, dtype=bool)
+    d = np.empty(ap.shape[1])
+    trid = np.r_[0, 2 : n + 1].cumsum()
+    x2 = np.empty(n)
+    ones = np.ones(n)
+
+    def step():
+        a.real = x
+        a.imag.fill(-1.0)
+        ap.fill(0.0)
+        for i in range(3):
+            zhpr(n, alpha=-2.0, x=a[i], ap=ap[i], overwrite_ap=True)
+        np.sum(ap.real, axis=0, out=xxT)
+        xxT[...] += 6
+        np.take(xxT, trid, out=x2)
+        dspr2(n, alpha=-0.5, x=x2, y=ones, ap=xxT, overwrite_ap=True)
+        np.sqrt(xxT, out=d)
+        np.multiply(xxT, d, out=xxT)
+        np.greater(xxT, 0.0, out=where)
+        np.divide(ap.imag, xxT, where=where, out=ap.imag)
+        for i in range(3):
+            zhpmv(n, alpha=0.5, ap=ap[i], x=jm, beta=0.0, y=a[i], overwrite_y=True)
+        daxpy(a=dt, x=a.real, y=v)
+        daxpy(a=dt, x=v, y=x)
+
+    return step, x
+
+
+def bcast_stepper(x0, v0, m, dt=0.01):
+    """Broadcasting step from fun/nbody_worker.py."""
+    x = np.array(x0, order="C")
+    u = np.ascontiguousarray(v0 * dt)
+    n = x.shape[1]
+    eye = np.eye(n)
+    mdt = dt * dt * m * (1.0 - eye)
+    d = np.empty((3, n, n))
+    r2 = np.empty((n, n))
+    w = np.empty((n, n))
+    du = np.empty_like(x)
+
+    def step():
+        nonlocal x, u, r2
+        np.subtract(x[:, None, :], x[:, :, None], out=d)
+        np.einsum("kij,kij->ij", d, d, out=r2)
+        r2 += eye
+        np.sqrt(r2, out=w)
+        np.multiply(r2, w, out=w)
+        np.divide(mdt, w, out=w)
+        np.einsum("kij,ij->ki", d, w, out=du)
+        u += du
+        x += u
+
+    return step, x
+
+
+def check():
+    """Max |x_blas - x_bcast| after 20 steps of the 5-body problem."""
+    x0, v0, m = make_state(5)
+    sb, xb = blas_stepper(x0, v0, m)
+    sc, xc = bcast_stepper(x0, v0, m)
+    for _ in range(20):
+        sb()
+        sc()
+    return float(np.abs(xb - xc).max())
+
+
+def bench_size(n, budget=1.0):
+    x0, v0, m = make_state(n)
+    sb, xb = blas_stepper(x0, v0, m)
+    sc, xc = bcast_stepper(x0, v0, m)
+    out = {
+        "n": n,
+        "blas": timeit(sb, budget),
+        "bcast": timeit(sc, budget),
+        "finite": bool(np.isfinite(xb).all() and np.isfinite(xc).all()),
+    }
+    return json.dumps(out)
+
+
+def micro():
+    from scipy.linalg.blas import daxpy, dspr2, zhpmv, zhpr
+
+    n = 5
+    x, v, m = make_state(n)
+    x = np.array(x, order="F")
+    v = np.array(v, order="F")
+    a = np.ones(x.shape, dtype=complex)
+    jm = m * -1j
+    ap = np.ones((3, n * (n + 1) // 2), dtype=complex)
+    xxT = np.ones(ap.shape[1])
+    x2 = np.ones(n)
+    ones = np.ones(n)
+    d = np.ones((3, n, n))
+    r2 = np.ones((n, n))
+    w = np.ones((n, n))
+    out = np.empty((3, n))
+    items = {
+        "noop (loop + lambda overhead)": lambda: None,
+        "a[i] + ap[i] (two row views)": lambda: (a[0], ap[0]),
+        "zhpr": lambda: zhpr(n, alpha=-2.0, x=a[0], ap=ap[0], overwrite_ap=True),
+        "zhpmv": lambda: zhpmv(n, alpha=0.5, ap=ap[0], x=jm, beta=0.0, y=a[0], overwrite_y=True),
+        "dspr2": lambda: dspr2(n, alpha=-0.5, x=x2, y=ones, ap=xxT, overwrite_ap=True),
+        "daxpy": lambda: daxpy(a=0.01, x=v, y=x),
+        "np.sqrt(out=) on tiny array": lambda: np.sqrt(r2, out=w),
+        "np.subtract broadcast (3,n,n)": lambda: np.subtract(x[:, None, :], x[:, :, None], out=d),
+        "np.einsum kij,kij->ij": lambda: np.einsum("kij,kij->ij", d, d, out=r2),
+        "np.einsum kij,ij->ki": lambda: np.einsum("kij,ij->ki", d, w, out=out),
+    }
+    return json.dumps({k: timeit(f, 0.3) for k, f in items.items()})
+
+
+SIZES = [5, 10, 20, 50, 100, 200, 400]
+
+
+def run_all():
+    t = time.perf_counter()
+    import scipy.linalg.blas  # noqa: F401
+
+    res = {
+        "env": f"native Python {platform.python_version()} on {platform.machine()}, numpy {np.__version__}",
+        "load": {"scipyImport": (time.perf_counter() - t) * 1000},
+        "check": check(),
+        "sizes": [json.loads(bench_size(n)) for n in SIZES],
+        "micro": json.loads(micro()),
+    }
+    return res
+</script>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const tick = () => new Promise((r) => setTimeout(r, 20));
+const SIZES = [5, 10, 20, 50, 100, 200, 400];
+const src = $("py").textContent;
+let result = null;
+
+$("dl").href = URL.createObjectURL(new Blob(
+  [src + '\nif __name__ == "__main__":\n    print(json.dumps(run_all()))\n'],
+  { type: "text/x-python" }));
+
+const f = (x, d = 1) => (x == null ? "" : Number(x).toFixed(d));
+
+async function timed(label, fn) {
+  $("status").textContent = label + "…";
+  await tick();
+  const t = performance.now();
+  const r = await fn();
+  return [performance.now() - t, r];
+}
+
+async function main() {
+  const load = {};
+  let py;
+  [load.pyodide, py] = await timed("Loading Pyodide", () => loadPyodide());
+  [load.numpyFetch] = await timed("Fetching numpy", () => py.loadPackage("numpy"));
+  [load.numpyImport] = await timed("Importing numpy", () => py.runPython(src));
+  [load.scipyFetch] = await timed("Fetching scipy", () => py.loadPackage("scipy"));
+  [load.scipyImport] = await timed("Importing scipy.linalg.blas",
+    () => py.runPython("import scipy.linalg.blas"));
+
+  const call = (name, ...args) => JSON.parse(py.globals.get(name)(...args));
+  const [, chk] = await timed("Checking both variants agree", () => py.globals.get("check")());
+  const sizes = [];
+  for (const n of SIZES) {
+    const [, r] = await timed(`Benchmarking n=${n}`, () => call("bench_size", n));
+    sizes.push(r);
+    result = { env: "Pyodide " + py.version + " in " + navigator.userAgent, load, check: chk, sizes, micro: null };
+    render();
+  }
+  const [, micro] = await timed("Micro-benchmarks", () => call("micro"));
+  result.micro = micro;
+  $("status").textContent = "Done.";
+  render();
+}
+
+function table(head, rows) {
+  return "<table><tr>" + head.map((h) => `<th>${h}</th>`).join("") + "</tr>" +
+    rows.map((r) => "<tr>" + r.map((c) => `<td>${c}</td>`).join("") + "</tr>").join("") + "</table>";
+}
+
+function nativeResult() {
+  try { return JSON.parse($("native").value); } catch { return null; }
+}
+
+function render() {
+  const nat = nativeResult();
+  const natBy = nat ? Object.fromEntries(nat.sizes.map((s) => [s.n, s])) : {};
+  let h = `<p>${result.env}</p>`;
+
+  h += "<h2>1. One-time loading (ms)</h2>" + table(["step", "ms"], [
+    ["loadPyodide", f(result.load.pyodide, 0)],
+    ["fetch numpy", f(result.load.numpyFetch, 0)],
+    ["import numpy", f(result.load.numpyImport, 0)],
+    ["fetch scipy (extra over numpy)", f(result.load.scipyFetch, 0)],
+    ["import scipy.linalg.blas", f(result.load.scipyImport, 0)],
+    ["<b>scipy total (fetch + import)</b>", `<b>${f(result.load.scipyFetch + result.load.scipyImport, 0)}</b>`],
+  ]);
+  h += `<p>Variants agree to ${result.check.toExponential(2)} after 20 steps (should be ~1e-12 or smaller).</p>`;
+
+  const head = ["n bodies", "BLAS µs/step", "broadcast µs/step", "BLAS / broadcast"];
+  if (nat) head.push("native BLAS", "native bcast", "native ratio", "WASM/native BLAS", "WASM/native bcast");
+  h += "<h2>2. Steady-state cost per step (scipy already loaded)</h2>" + table(head,
+    result.sizes.map((s) => {
+      const row = [s.n + (s.finite ? "" : " (non-finite!)"), f(s.blas), f(s.bcast), f(s.blas / s.bcast, 2) + "×"];
+      const q = natBy[s.n];
+      if (nat) row.push(...(q
+        ? [f(q.blas), f(q.bcast), f(q.blas / q.bcast, 2) + "×", f(s.blas / q.blas, 1) + "×", f(s.bcast / q.bcast, 1) + "×"]
+        : ["", "", "", "", ""]));
+      return row;
+    }));
+
+  const s5 = result.sizes.find((s) => s.n === 5);
+  const m = result.micro;
+  if (s5) {
+    const gapMs = ((s5.blas - s5.bcast) * 20000) / 1000;
+    const scipyMs = result.load.scipyFetch + result.load.scipyImport;
+    h += "<h2>3. The question: scipy load vs. per-step cost (n = 5, 20,000 steps)</h2>";
+    h += table(["quantity", "value"], [
+      ["extra time BLAS needs over broadcast, 20,000 steps", f(gapMs, 0) + " ms"],
+      ["scipy load (one-time, broadcast doesn't need it)", f(scipyMs, 0) + " ms"],
+      ["scipy load as a share of the total BLAS-vs-broadcast difference (load + steps)",
+        f((100 * scipyMs) / (scipyMs + Math.max(gapMs, 0)), 0) + " %"],
+      ["steps after which per-step gap exceeds scipy load", s5.blas > s5.bcast ? f((scipyMs * 1000) / (s5.blas - s5.bcast), 0) : "never"],
+    ]);
+    if (nat) {
+      const q = natBy[5];
+      h += `<p>At n=5 the native BLAS/broadcast ratio is ${f(q.blas / q.bcast, 2)}× vs. ${f(s5.blas / s5.bcast, 2)}× in WASM. ` +
+        `If those are close, the gap is f2py/call overhead that exists on every platform; ` +
+        `if the WASM ratio is much larger, WASM-specific slowness is the cause.</p>`;
+    }
+  }
+
+  if (m) {
+    const base = m["noop (loop + lambda overhead)"];
+    const calls = 3 * m.zhpr + 3 * m.zhpmv + m.dspr2 + 2 * m.daxpy;
+    const rows = Object.entries(m).map(([k, v]) => {
+      const n5 = nat && nat.micro ? nat.micro[k] : null;
+      return nat ? [k, f(v, 2), f(n5, 2), n5 ? f(v / n5, 1) + "×" : ""] : [k, f(v, 2)];
+    });
+    h += "<h2>4. Micro-benchmarks at n = 5 (µs per call, includes ~noop overhead)</h2>" +
+      table(nat ? ["operation", "WASM µs", "native µs", "WASM/native"] : ["operation", "µs"], rows);
+    if (s5) {
+      h += `<p>Per BLAS step: 9 f2py calls (3·zhpr + 3·zhpmv + dspr2 + 2·daxpy) ≈ ${f(calls - 9 * base, 1)} µs ` +
+        `of the measured ${f(s5.blas, 1)} µs; the remaining ≈ ${f(s5.blas - (calls - 9 * base), 1)} µs is numpy glue ` +
+        `(fills, slices, ufuncs). Broadcast step: ${f(s5.bcast, 1)} µs.</p>`;
+    }
+  }
+  $("out").innerHTML = h;
+}
+
+$("native").addEventListener("input", () => result && render());
+main().catch((e) => { $("status").textContent = "Error: " + e; console.error(e); });
+</script>
+</body>
+</html>
