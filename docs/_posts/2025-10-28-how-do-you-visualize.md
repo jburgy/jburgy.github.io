@@ -44,6 +44,22 @@ enough to support the [dc.js](https://dc-js.github.io/dc.js/).  Turns out, it wa
 <link rel="preload" href="https://raw.githubusercontent.com/dc-js/dc.js/refs/heads/develop/web-src/ndx.csv" as="fetch" crossorigin>
 <link rel="preload" href="https://bur.gy/blog/dc-demo/pyscript.toml" as="fetch" crossorigin>
 <link rel="preload" href="https://bur.gy/blog/dc-demo/main.py" as="fetch" crossorigin>
+<style>
+    @media (prefers-color-scheme: dark) {
+        .dc-demo .x-axis-label,
+        .dc-demo .y-axis-label,
+        .dc-demo .dc-legend-item text {
+            fill: var(--minima-text-color);
+        }
+
+        .dc-demo .node text {
+            paint-order: stroke;
+            stroke: rgba(255, 255, 255, .7);
+            stroke-width: 2px;
+            stroke-linejoin: round;
+        }
+    }
+</style>
 <div class="dc-demo"></div>
 <script type="module" src="https://bur.gy/blog/dc-demo/demo.mjs"></script>
 

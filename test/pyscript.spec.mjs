@@ -51,6 +51,7 @@ test('linear-programming demo scopes rows to the diet table', async ({ page }) =
 });
 
 test('visualization post uses the owned dc.js demo', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.route('**/blog/dc-demo/**', route => route.abort());
     await page.goto(VISUALIZE, { waitUntil: 'domcontentloaded' });
 
@@ -59,6 +60,48 @@ test('visualization post uses the owned dc.js demo', async ({ page }) => {
     await expect(page.locator('.dc-demo')).toHaveCount(1);
     await expect(page.locator('link[href="https://bur.gy/blog/dc-demo/demo.css"]')).toHaveCount(1);
     await expect(page.locator('script[src="https://bur.gy/blog/dc-demo/demo.mjs"]')).toHaveCount(1);
+
+    const chartStyles = await page.locator('.dc-demo').evaluate((demo) => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.innerHTML = `
+            <g class="node"><text>Year</text></g>
+            <text class="x-axis-label">Index Gain</text>
+            <g class="dc-legend-item"><text>Series</text></g>
+        `;
+        demo.append(svg);
+        return {
+            axis: getComputedStyle(svg.querySelector('.x-axis-label')).fill,
+            legend: getComputedStyle(svg.querySelector('.dc-legend-item text')).fill,
+            nodeStroke: getComputedStyle(svg.querySelector('.node text')).strokeWidth,
+        };
+    });
+    expect(chartStyles.axis).not.toBe('rgb(0, 0, 0)');
+    expect(chartStyles.legend).not.toBe('rgb(0, 0, 0)');
+    expect(chartStyles.nodeStroke).toBe('2px');
+});
+
+test('dark-mode table headers and regex matches have readable contrast', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await blockHeavyCdn(page);
+    await page.goto(LINEAR_PROGRAMMING, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#diet th').first()).toHaveCSS('color', 'rgb(187, 187, 187)');
+
+    await page.route('**/blog/regexp/**', route => route.abort());
+    await page.goto('/2026/09/24/what-makes-an-expression-regular.html', {
+        waitUntil: 'domcontentloaded',
+    });
+    await page.evaluate(() => {
+        const subject = document.createElement('div');
+        subject.className = 'subject';
+        const mark = document.createElement('mark');
+        mark.textContent = 'match';
+        subject.append(mark);
+        document.querySelector('.regexp-demo').append(subject);
+    });
+    await expect(page.locator('.regexp-demo .subject mark').last()).toHaveCSS(
+        'color',
+        'rgb(0, 0, 0)',
+    );
 });
 
 test('nothing still points at the retired JupyterLite instance', async ({ page }) => {

@@ -308,7 +308,7 @@ browser. Typing a pattern really does compile it to threaded code and run it ove
 
 	.regexp-demo .subject mark {
 		background: #b58900;
-		color: #fff;
+		color: #000;
 		border-radius: .15rem;
 	}
 
