@@ -304,6 +304,7 @@ and finally injected the solution _back_ in the table!  How cute is that?
 |Corn Syrup             |14.7|   0| 0.5| 74|    0|   0|   0|  5|   0||
 |Molasses               | 9.0|   0|10.3|244|    0| 1.9| 7.5|146|   0||
 |Strawberry Preserves   | 6.4|  11| 0.4|  7|  0.2| 0.2| 0.4|  3|   0||
+{: #diet }
 
 <script type="module" src="https://pyscript.net/releases/2026.3.1/core.js"></script>
 <script type="py" config='{"packages":["scipy"]}'>
@@ -314,7 +315,7 @@ from scipy import optimize
 data = -np.column_stack(
     [
         [float(t.textContent) for t in row[1:-1]]
-        for row in web.page.find("table>tbody>tr")
+        for row in web.page.find("#diet tbody tr")
     ]
 )
 sol = optimize.linprog(
@@ -322,7 +323,7 @@ sol = optimize.linprog(
     b_ub=data[:, 0],
     c=np.ones(77),
 )
-rows = iter(web.page.find("table>tbody>tr"))
+rows = iter(web.page.find("#diet tbody tr"))
 next(rows)[-1].textContent = format(sol.fun * 365, ".2f")
 for row, y in zip(rows, sol.x * 365):
     row[-1].textContent = format(y, ".2f") if y else "0"

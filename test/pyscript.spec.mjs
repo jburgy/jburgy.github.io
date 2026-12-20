@@ -10,6 +10,7 @@ import { expect, test } from '@playwright/test';
  */
 
 const NBODY = '/2022/03/10/what-python-slow.html'; // front matter date, not filename
+const LINEAR_PROGRAMMING = '/2023/05/12/what-is-linear-programming.html';
 const VEG = '/2025/10/16/veg-o-matic.html';
 const VISUALIZE = '/2025/10/28/how-do-you-visualize.html';
 const ABOUT = '/about/';
@@ -36,6 +37,13 @@ test('veg-o-matic post embeds the data-grid demo, not a notebook', async ({ page
 
     await expect(page.locator('iframe[src*="data-grid"]')).toHaveCount(1);
     await expect(page.locator('iframe[src*="/lite/"]')).toHaveCount(0);
+});
+
+test('linear-programming demo scopes rows to the diet table', async ({ page }) => {
+    await blockHeavyCdn(page);
+    await page.goto(LINEAR_PROGRAMMING, { waitUntil: 'domcontentloaded' });
+
+    await expect(page.locator('#diet tbody tr')).toHaveCount(78);
 });
 
 test('visualization post uses the owned dc.js demo', async ({ page }) => {
