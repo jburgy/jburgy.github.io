@@ -29,13 +29,23 @@ is slightly less intimidating, yet retains many of D3's cool features (like
 transitions).  I wondered whether [PyScript](https://pyscript.net/) was flexible
 enough to support the [dc.js](https://dc-js.github.io/dc.js/).  Turns out, it was:
 
-<iframe 
-    src="https://bur.gy/blog/dc-demo/"
-    width="100%"
-    height="1337.5px"
-    title="dc.js dimensional charting demo"
-    allow="cross-origin-isolated"
-></iframe>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dc/4.2.7/style/dc.min.css">
+<link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
+<link rel="stylesheet" href="https://bur.gy/blog/dc-demo/demo.css">
+<!-- shortcut: keep these Pyodide paths aligned with the pinned PyScript release -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/pyodide/v314.0.3/full/pyodide.mjs" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/pyodide/v314.0.3/full/pyodide.asm.mjs" crossorigin>
+<link rel="preload" href="https://cdn.jsdelivr.net/pyodide/v314.0.3/full/pyodide-lock.json" as="fetch" crossorigin>
+<link rel="preload" href="https://cdn.jsdelivr.net/pyodide/v314.0.3/full/pyodide.asm.wasm" as="fetch" crossorigin>
+<link rel="preload" href="https://cdn.jsdelivr.net/pyodide/v314.0.3/full/python_stdlib.zip" as="fetch" crossorigin>
+<link rel="modulepreload" href="https://esm.sh/d3@7.9.0/es2022/d3.bundle.mjs" crossorigin>
+<link rel="modulepreload" href="https://esm.sh/crossfilter2@1.5.4/es2022/crossfilter2.bundle.mjs" crossorigin>
+<link rel="modulepreload" href="https://esm.sh/dc@4.2.7/es2022/dc.bundle.mjs" crossorigin>
+<link rel="preload" href="https://raw.githubusercontent.com/dc-js/dc.js/refs/heads/develop/web-src/ndx.csv" as="fetch" crossorigin>
+<link rel="preload" href="https://bur.gy/blog/dc-demo/pyscript.toml" as="fetch" crossorigin>
+<link rel="preload" href="https://bur.gy/blog/dc-demo/main.py" as="fetch" crossorigin>
+<div class="dc-demo"></div>
+<script type="module" src="https://bur.gy/blog/dc-demo/demo.mjs"></script>
 
 No discussion on data visualization is complete without a mention of 
 [Hans Rosling](https://en.wikipedia.org/wiki/Hans_Rosling)'s excellent
