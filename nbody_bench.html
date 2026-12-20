@@ -106,25 +106,26 @@ def blas_stepper(x0, v0, m, dt=0.01):
 def bcast_stepper(x0, v0, m, dt=0.01):
     """Broadcasting step from fun/nbody_worker.py."""
     x = np.array(x0, order="C")
-    v = np.array(v0, order="C")
+    u = np.ascontiguousarray(v0 * dt)
     n = x.shape[1]
-    diag = np.eye(n, dtype=bool)
+    eye = np.eye(n)
+    mdt = dt * dt * m * (1.0 - eye)
     d = np.empty((3, n, n))
     r2 = np.empty((n, n))
     w = np.empty((n, n))
-    a = np.empty_like(x)
+    du = np.empty_like(x)
 
     def step():
+        nonlocal x, u, r2
         np.subtract(x[:, None, :], x[:, :, None], out=d)
         np.einsum("kij,kij->ij", d, d, out=r2)
-        r2[diag] = 1.0
+        r2 += eye
         np.sqrt(r2, out=w)
         np.multiply(r2, w, out=w)
-        np.divide(m, w, out=w)
-        w[diag] = 0.0
-        np.einsum("kij,ij->ki", d, w, out=a)
-        v[...] += a * dt
-        x[...] += v * dt
+        np.divide(mdt, w, out=w)
+        np.einsum("kij,ij->ki", d, w, out=du)
+        u += du
+        x += u
 
     return step, x
 
