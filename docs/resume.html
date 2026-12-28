@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jan Burgy, Ph.D. — Quantitative Engineering Leader</title>
+    <style>
+      :root {
+        --ink: #1a1a1a;
+        --ink-heading: #111111;
+        --ink-muted: #333333;
+        --ink-subtle: #555555;
+        --rule-strong: #1f2933;
+        --rule-light: #7a7a7a;
+        --rule-hairline: #d4d4d4;
+        --paper: #ffffff;
+        --canvas: #eceef1;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px 16px;
+        background-color: var(--canvas);
+        color: var(--ink);
+        font-family: "Calibri", "Carlito", "Liberation Sans", "Segoe UI", Arial, sans-serif;
+        font-size: 8.1pt;
+        line-height: 1.15;
+      }
+
+      .page {
+        display: block;
+        width: 100%;
+        max-width: 8.5in;
+        min-height: 11in;
+        margin: 0 auto;
+        padding: 0.28in 0.42in 0.26in;
+        background-color: var(--paper);
+        border: 1px solid var(--rule-hairline);
+        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
+      }
+
+      /* Header */
+      header.resume-header {
+        text-align: center;
+        padding-bottom: 5pt;
+        border-bottom: 1.25pt solid var(--rule-strong);
+        margin-bottom: 4.5pt;
+      }
+
+      header.resume-header h1 {
+        margin: 0;
+        font-family: "Cambria", "Caladea", "Liberation Serif", Georgia, "Times New Roman", serif;
+        font-size: 16.5pt;
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: var(--ink-heading);
+        line-height: 1.08;
+      }
+
+      .tagline {
+        margin: 2.5pt 0 0;
+        font-size: 7.9pt;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      .contact-line {
+        margin: 2.5pt 0 0;
+        font-family: "Cambria", "Caladea", "Liberation Serif", Georgia, "Times New Roman", serif;
+        font-size: 7.5pt;
+        letter-spacing: 0.04em;
+        color: var(--ink-subtle);
+      }
+
+      .contact-line a {
+        color: var(--ink-muted);
+        text-decoration: none;
+      }
+
+      .contact-line a:hover {
+        text-decoration: underline;
+      }
+
+      .contact-sep {
+        margin: 0 4.5pt;
+        color: var(--rule-light);
+      }
+
+      .nowrap {
+        white-space: nowrap;
+      }
+
+      /* Sections */
+      section {
+        margin-bottom: 4pt;
+      }
+
+      h2.section-heading {
+        margin: 0 0 2.5pt;
+        padding-bottom: 1.2pt;
+        border-bottom: 0.75pt solid var(--rule-light);
+        font-family: "Cambria", "Caladea", "Liberation Serif", Georgia, "Times New Roman", serif;
+        font-size: 8.4pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--ink-heading);
+      }
+
+      /* Indented body blocks aligned with the experience content column */
+      .indented {
+        margin-left: 1.1in;
+      }
+
+      /* Skills line */
+      .skills-line {
+        margin: 2.8pt 0 0 1.1in;
+        padding-top: 2pt;
+        border-top: 0.5pt solid var(--rule-hairline);
+        font-size: 7.65pt;
+        line-height: 1.22;
+        color: var(--ink-muted);
+      }
+
+      .skills-line strong {
+        color: var(--ink-heading);
+      }
+
+      .skills-sep {
+        margin: 0 4pt;
+        color: var(--rule-light);
+      }
+
+      /* Experience & Education Entries (flat semantic DOM for clean ATS text order) */
+      article.entry {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 3.3pt;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      article.entry:last-child {
+        margin-bottom: 0;
+      }
+
+      .entry-date {
+        flex: 0 0 1.1in;
+        padding-right: 8pt;
+        padding-top: 0.5pt;
+        font-size: 7.75pt;
+        color: var(--ink-muted);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .entry-body {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .entry-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8pt;
+      }
+
+      .entry-org {
+        font-size: 8.6pt;
+        font-weight: 700;
+        color: var(--ink-heading);
+        line-height: 1.15;
+      }
+
+      .entry-org .org-note {
+        font-weight: 400;
+        font-size: 7.6pt;
+        color: var(--ink-subtle);
+      }
+
+      .entry-loc {
+        flex: 0 0 auto;
+        font-size: 7.75pt;
+        color: var(--ink-muted);
+        white-space: nowrap;
+        text-align: right;
+      }
+
+      .entry-role {
+        margin: 0.4pt 0 1.2pt;
+        font-size: 8pt;
+        font-style: italic;
+        color: var(--ink-heading);
+        line-height: 1.14;
+      }
+
+      .entry-role.sub-role-gap {
+        margin-top: 2pt;
+      }
+
+      .entry-role .sub-dates {
+        font-style: normal;
+        font-size: 7.4pt;
+        color: var(--ink-subtle);
+        margin-left: 3pt;
+        white-space: nowrap;
+      }
+
+      /* Bullet lists: inline hanging-indent bullets (no position:absolute) so PDF/ATS reading order stays intact */
+      ul.resume-list {
+        margin: 0;
+        padding: 0 0 0 1.0em;
+        list-style: none;
+      }
+
+      ul.resume-list li {
+        text-indent: -1.0em;
+        margin: 0 0 0.75pt 0;
+        font-size: 7.62pt;
+        line-height: 1.13;
+        text-align: left;
+      }
+
+      ul.resume-list li:last-child {
+        margin-bottom: 0;
+      }
+
+      ul.resume-list.sq-small li::before {
+        content: "\25AA ";
+        display: inline-block;
+        width: 1.0em;
+        text-indent: 0;
+        font-size: 0.8em;
+        color: var(--ink-muted);
+      }
+
+      ul.resume-list.sq-solid li::before {
+        content: "\25A0 ";
+        display: inline-block;
+        width: 1.0em;
+        text-indent: 0;
+        font-size: 0.62em;
+        vertical-align: 0.08em;
+        color: var(--ink-heading);
+      }
+
+      ul.resume-list li a {
+        color: var(--ink-heading);
+        text-decoration: none;
+        border-bottom: 0.5pt solid var(--rule-hairline);
+      }
+
+      ul.resume-list li a:hover {
+        border-bottom-color: var(--ink-heading);
+      }
+
+      /* Footnote reference & block */
+      a.fn-ref {
+        color: var(--ink-heading);
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 0.76em;
+        vertical-align: super;
+        line-height: 0;
+        margin-left: 1px;
+      }
+
+      footer.footnotes {
+        margin-top: 5.5pt;
+        padding-top: 3.5pt;
+        border-top: 0.75pt solid var(--rule-light);
+        font-size: 7.25pt;
+        line-height: 1.24;
+        color: var(--ink-subtle);
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      footer.footnotes p {
+        margin: 0;
+      }
+
+      footer.footnotes strong {
+        color: var(--ink-heading);
+      }
+
+      .keep-together {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      @page {
+        size: letter;
+        margin: 0.25in 0.39in 0.22in;
+      }
+
+      @media print {
+        body {
+          margin: 0;
+          padding: 0;
+          background-color: var(--paper);
+        }
+
+        .page {
+          display: block;
+          width: 100%;
+          max-width: none;
+          min-height: 0;
+          margin: 0;
+          padding: 0;
+          border: none;
+          box-shadow: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          padding: 20px 16px;
+        }
+
+        article.entry {
+          flex-direction: column;
+        }
+
+        .entry-date {
+          flex: none;
+          padding: 0 0 1pt;
+        }
+
+        .entry-top {
+          flex-direction: column;
+          gap: 1pt;
+        }
+
+        .entry-loc {
+          text-align: left;
+        }
+
+        .indented,
+        .skills-line {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <!-- Header -->
+      <header class="resume-header">
+        <h1>Jan Burgy, Ph.D.</h1>
+        <p class="tagline">Quantitative Engineering Leader &middot; Treasury, Risk &amp; Optimization Platforms</p>
+        <p class="contact-line">
+          <span class="nowrap">Brooklyn, NY 11221</span>
+          <span class="contact-sep">&bull;</span>
+          <a href="mailto:jburgy@gmail.com">jburgy@gmail.com</a>
+          <span class="contact-sep">&bull;</span>
+          <a href="https://github.com/jburgy">github.com/jburgy</a>
+        </p>
+      </header>
+
+      <!-- Highlights of Qualification -->
+      <section class="keep-together">
+        <h2 class="section-heading">Highlights of Qualification</h2>
+        <div class="indented">
+          <ul class="resume-list sq-small">
+            <li>Hands-on engineering leader (20+ years) building buy-side and sell-side analytical platforms across treasury, collateral, prime services, clearing, and risk.</li>
+            <li>Proven team builder and executive partner&mdash;hired and led global quant-engineering teams, advised the Securities Division CRO, and set clearing risk policy on the Derivatives Clearing Risk Committee.</li>
+            <li>Translates commercial, regulatory, and multi-asset objectives (equities, credit, rates, FX, commodities, longevity exotics) into production optimization and pricing systems.</li>
+          </ul>
+        </div>
+        <p class="skills-line">
+          <strong>Languages &amp; Systems:</strong> Python, C, C++, Zig, WebAssembly, SQL, Java, Bash
+          <span class="skills-sep">|</span>
+          <strong>Optimization &amp; Data:</strong> Gurobi, AMPL, CVXPY, scipy.sparse, pandas, DuckDB, Parquet, marimo
+        </p>
+      </section>
+
+      <!-- Experience -->
+      <section>
+        <h2 class="section-heading">Experience</h2>
+
+        <!-- Carbon Point -->
+        <article class="entry">
+          <div class="entry-date">Jan 2026&ndash;Present<a href="#fn-garden-leave" class="fn-ref" aria-label="Footnote">*</a></div>
+          <div class="entry-body">
+            <div class="entry-top">
+              <div class="entry-org">Carbon Point <span class="org-note">(Airain LLC, sister company to G-Research)</span></div>
+              <div class="entry-loc">Stamford, CT</div>
+            </div>
+            <div class="entry-role">Treasury Software Engineer</div>
+            <ul class="resume-list sq-solid">
+              <li>Architect quantitative Treasury Technology systems and production workflows supporting multi-currency operations.</li>
+              <li>Formulate linear programming models minimizing multi-currency liquidity requirements, funding costs, and interest expense.</li>
+              <li>Align treasury platform architecture and engineering standards across Stamford and global G-Research technology teams.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Citadel -->
+        <article class="entry">
+          <div class="entry-date">Oct 2019&ndash;Oct 2024<a href="#fn-garden-leave" class="fn-ref" aria-label="Footnote">*</a></div>
+          <div class="entry-body">
+            <div class="entry-top">
+              <div class="entry-org">Citadel</div>
+              <div class="entry-loc">New York, NY</div>
+            </div>
+            <div class="entry-role">Senior Engineer, Commodities (PCG) <span class="sub-dates">(Early 2023&ndash;Oct 2024)</span></div>
+            <ul class="resume-list sq-solid">
+              <li>Owned quantitative engineering deliverables within PCG supporting Citadel&rsquo;s Commodities business across analytical modeling and production systems.</li>
+            </ul>
+            <div class="entry-role sub-role-gap">Senior Engineer, Global Treasury <span class="sub-dates">(Oct 2019&ndash;Early 2023)</span></div>
+            <ul class="resume-list sq-solid">
+              <li>Built and led a global team of 6 quantitative engineers delivering core treasury and collateral technology.</li>
+              <li>Architected and deployed a collateral optimization framework across equity and credit products to minimize financing cost, margin, contingent liquidity, and settlement risk while maximizing counterparty economics.</li>
+              <li>Designed a domain-specific modeling language enabling non-technical stakeholders to audit and modify contractual agreements directly.</li>
+              <li>Migrated the team onto a modern, Python-centric data science platform grounded in disciplined software engineering practices.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Barclays -->
+        <article class="entry">
+          <div class="entry-date">2017&ndash;2019</div>
+          <div class="entry-body">
+            <div class="entry-top">
+              <div class="entry-org">Barclays Chief Investment Office</div>
+              <div class="entry-loc">New York, NY</div>
+            </div>
+            <div class="entry-role">Director</div>
+            <ul class="resume-list sq-solid">
+              <li>Architected a mathematical optimization framework allocating capital under binding regulatory constraints.</li>
+              <li>Built a shared platform supporting the full lifecycle of structured transactions from origination through distribution.</li>
+              <li>Developed a consumer credit valuation model guiding proactive credit-line increases to improve interest income.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Goldman Sachs Prime Services -->
+        <article class="entry">
+          <div class="entry-date">2012&ndash;2017</div>
+          <div class="entry-body">
+            <div class="entry-top">
+              <div class="entry-org">Goldman Sachs Prime Services</div>
+              <div class="entry-loc">New York, NY</div>
+            </div>
+            <div class="entry-role">Strat Vice President</div>
+            <ul class="resume-list sq-solid">
+              <li>Served on the Derivatives Clearing Risk Committee, setting clearing risk and pricing policy.</li>
+              <li>Owned stress-based initial margin methodologies end-to-end across Prime Brokerage and Clearing&mdash;covering design, calibration, and production implementation.</li>
+              <li>Led delivery of interactive client-facing analytics for Prime Brokerage to defend and grow institutional market share.</li>
+              <li>Built the Derivatives Clearing risk management platform integrated with straight-through processing (STP) trade entry.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Goldman Sachs Divisional Risk -->
+        <article class="entry">
+          <div class="entry-date">2010&ndash;2012</div>
+          <div class="entry-body">
+            <div class="entry-top">
+              <div class="entry-org">Goldman Sachs Divisional Risk</div>
+              <div class="entry-loc">New York, NY</div>
+            </div>
+            <div class="entry-role">Strat Vice President</div>
+            <ul class="resume-list sq-solid">
+              <li>Direct risk advisor to the Securities Division CRO; allocated and monitored firmwide market-risk limits across all business units.</li>
+              <li>Extended the standard Value-at-Risk (VaR) model to incorporate asset liquidity.</li>
+              <li>Built bespoke analytics surfacing idiosyncratic tail risks across trading desks and asset classes.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Goldman Sachs Reinsurance Group -->
+        <article class="entry">
+          <div class="entry-date">2005&ndash;2010</div>
+          <div class="entry-body">
+            <div class="entry-top">
+              <div class="entry-org">Goldman Sachs Reinsurance Group</div>
+              <div class="entry-loc">New York, NY</div>
+            </div>
+            <div class="entry-role">Strat Vice President (Associate until 2007)</div>
+            <ul class="resume-list sq-solid">
+              <li>Architected the pricing and risk analytics engine for the Longevity Markets desk&rsquo;s single-name book, spanning insurance instruments through hybrid derivatives with equity, rates, and credit risk.</li>
+              <li>Developed diffusive and jump-diffusive models pricing longevity derivatives on independent lives.</li>
+              <li>Engineered a risk management system for variable annuities with embedded guarantees.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Allianz Suisse Insurance -->
+        <article class="entry">
+          <div class="entry-date">2003&ndash;2005</div>
+          <div class="entry-body">
+            <div class="entry-top">
+              <div class="entry-org">Allianz Suisse Insurance</div>
+              <div class="entry-loc">Z&uuml;rich, Switzerland</div>
+            </div>
+            <div class="entry-role">Actuary</div>
+            <ul class="resume-list sq-solid">
+              <li>Priced individual life insurance products, contributed to an integrated electronic sales and policy administration platform, and built internal actuarial tooling.</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <!-- Education -->
+      <section class="keep-together">
+        <h2 class="section-heading">Education</h2>
+        <article class="entry">
+          <div class="entry-date">1999&ndash;2003</div>
+          <div class="entry-body">
+            <div class="entry-top">
+              <div class="entry-org">The Florida State University</div>
+              <div class="entry-loc">Tallahassee, FL</div>
+            </div>
+            <ul class="resume-list sq-solid">
+              <li>Ph.D., Physics (Condensed Matter Theory)</li>
+            </ul>
+          </div>
+        </article>
+        <article class="entry">
+          <div class="entry-date">1994&ndash;1999</div>
+          <div class="entry-body">
+            <div class="entry-top">
+              <div class="entry-org">Swiss Federal Institute of Technology (ETH Z&uuml;rich)</div>
+              <div class="entry-loc">Z&uuml;rich, Switzerland</div>
+            </div>
+            <ul class="resume-list sq-solid">
+              <li>Dipl. Phys. Ing. ETH (Mathematical Physics)</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <!-- Open Source, Writing & Affiliations -->
+      <section class="keep-together">
+        <h2 class="section-heading">Open Source, Writing &amp; Affiliations</h2>
+        <div class="indented">
+          <ul class="resume-list sq-small">
+            <li><strong>Python Software Foundation:</strong> Voting Member.</li>
+            <li><strong>Open-Source Software:</strong> Author and maintain <em>sprog</em> (sparse matrix library for Python on GitHub, PyPI, and Read the Docs); build Forth virtual machines and tail-call interpreters in Zig (<em>zorth</em>) and WebAssembly. <a href="https://github.com/jburgy">github.com/jburgy</a></li>
+            <li><strong>Technical Writing:</strong> Write a technical blog series covering programming language design, interpreters, and regular expressions.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Footnote -->
+      <footer class="footnotes" id="fn-garden-leave">
+        <p>
+          <strong>*</strong> Following July 2024 resignation, Citadel enforced a 3-month notice period (through Oct 18, 2024) and a 15-month non-compete/garden leave (through Jan 18, 2026); joined Carbon Point Jan 20, 2026.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
