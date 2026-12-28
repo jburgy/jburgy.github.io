@@ -29,7 +29,12 @@ class LinkFinder(HTMLParser):
             if key == "href"
             and isinstance(val, str)
             and not val.startswith(
-                ("https://bur.gy/", "https://news.ycombinator.com/item?id=", "#fn")
+                (
+                    "https://bur.gy/",
+                    "https://news.ycombinator.com/item?id=",
+                    "#fn",
+                    "mailto:",
+                )
             )
         )
 
