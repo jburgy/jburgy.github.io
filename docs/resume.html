@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jan Burgy, Ph.D. — Résumé</title>
+    <style>
+      :root {
+        --ink: #1a1a1a;
+        --ink-heading: #111111;
+        --ink-muted: #333333;
+        --ink-subtle: #555555;
+        --rule-strong: #222222;
+        --rule-light: #7a7a7a;
+        --rule-hairline: #d4d4d4;
+        --paper: #ffffff;
+        --canvas: #eceef1;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px 16px;
+        background-color: var(--canvas);
+        color: var(--ink);
+        font-family: "Calibri", "Carlito", "Liberation Sans", "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        line-height: 1.12;
+      }
+
+      .page {
+        width: 100%;
+        max-width: 8.5in;
+        min-height: 11in;
+        margin: 0 auto;
+        padding: 0.28in 0.44in 0.26in;
+        background-color: var(--paper);
+        border: 1px solid var(--rule-hairline);
+        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.16);
+      }
+
+      table.resume-grid {
+        width: 100%;
+        border-collapse: collapse;
+        border-spacing: 0;
+        table-layout: fixed;
+        margin: 0;
+        border: none;
+      }
+
+      table.resume-grid col.col-date {
+        width: 18%;
+      }
+
+      table.resume-grid col.col-main {
+        width: 63.5%;
+      }
+
+      table.resume-grid col.col-loc {
+        width: 18.5%;
+      }
+
+      table.resume-grid tbody,
+      table.resume-grid tr,
+      table.resume-grid td {
+        border: none;
+        background: transparent;
+        vertical-align: top;
+        padding: 0;
+        text-align: left;
+      }
+
+      table.resume-grid tbody.keep-together {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      /* Header */
+      td.name-banner {
+        text-align: center !important;
+        font-family: "Cambria", "Liberation Serif", "Georgia", "Times New Roman", serif;
+        font-size: 16pt;
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.22em;
+        color: var(--ink-heading);
+        padding: 0 0 4.5pt 0 !important;
+        border-bottom: 1.25pt solid var(--rule-strong) !important;
+      }
+
+      /* Section Headings */
+      td.section-heading {
+        font-family: "Cambria", "Liberation Serif", "Georgia", "Times New Roman", serif;
+        font-size: 8.6pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--ink-heading);
+        padding: 4pt 0 1.5pt 0 !important;
+        border-bottom: 0.75pt solid var(--rule-light) !important;
+      }
+
+      /* Three-column layout helpers */
+      td.gutter {
+        width: 18%;
+      }
+
+      td.date {
+        font-size: 8pt;
+        color: var(--ink-muted);
+        padding: 2pt 8pt 0 0 !important;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      td.org {
+        font-size: 8.8pt;
+        font-weight: 700;
+        color: var(--ink-heading);
+        padding: 2pt 0 0 0 !important;
+      }
+
+      td.org span.org-note {
+        font-weight: 400;
+        font-size: 7.8pt;
+        color: var(--ink-subtle);
+      }
+
+      td.loc {
+        font-size: 8pt;
+        color: var(--ink-muted);
+        text-align: right !important;
+        padding: 2pt 0 0 6pt !important;
+        white-space: nowrap;
+      }
+
+      td.role {
+        font-size: 8.2pt;
+        font-style: italic;
+        color: var(--ink-heading);
+        padding: 0.5pt 0 1pt 0 !important;
+      }
+
+      td.role.sub-role-gap {
+        padding-top: 2pt !important;
+      }
+
+      td.role span.sub-dates {
+        font-style: normal;
+        font-size: 7.6pt;
+        color: var(--ink-subtle);
+        margin-left: 4pt;
+      }
+
+      td.bullets-cell {
+        padding: 0.5pt 0 1pt 0 !important;
+      }
+
+      td.section-content-cell {
+        padding: 2pt 0 0.5pt 0 !important;
+      }
+
+      td.skills-cell {
+        padding: 2pt 0 0.5pt 0 !important;
+        font-size: 7.75pt;
+        color: var(--ink-muted);
+        line-height: 1.25;
+      }
+
+      td.skills-cell strong {
+        color: var(--ink-heading);
+      }
+
+      /* Bullet lists: identical left offset across Highlights, Experience, Education, and Affiliations */
+      ul.resume-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      ul.resume-list li {
+        position: relative;
+        padding-left: 1.05em;
+        margin: 0 0 0.6pt 0;
+        font-size: 7.65pt;
+        line-height: 1.11;
+        text-align: left;
+      }
+
+      ul.resume-list li:last-child {
+        margin-bottom: 0;
+      }
+
+      ul.resume-list.sq-small li::before {
+        content: "\25AA";
+        position: absolute;
+        left: 0;
+        top: 0.02em;
+        font-size: 0.78em;
+        color: var(--ink-muted);
+      }
+
+      ul.resume-list.sq-solid li::before {
+        content: "\25A0";
+        position: absolute;
+        left: 0;
+        top: 0.14em;
+        font-size: 0.6em;
+        color: var(--ink-heading);
+      }
+
+      /* Footnote reference & block */
+      a.fn-ref {
+        color: var(--ink-heading);
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 0.78em;
+        vertical-align: super;
+        line-height: 0;
+        margin-left: 1px;
+      }
+
+      td.footnote-cell {
+        padding: 3.5pt 0 2.5pt 0 !important;
+        font-size: 7.2pt;
+        line-height: 1.28;
+        color: var(--ink-subtle);
+      }
+
+      td.footnote-cell p {
+        margin: 0;
+        border-top: 0.5pt solid var(--rule-hairline);
+        padding-top: 3pt;
+      }
+
+      td.footnote-cell strong {
+        color: var(--ink-heading);
+      }
+
+      /* Footer */
+      td.footer {
+        text-align: center !important;
+        font-family: "Cambria", "Liberation Serif", "Georgia", "Times New Roman", serif;
+        font-size: 7.3pt;
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        color: var(--ink-muted);
+        padding: 3pt 0 0 0 !important;
+        border-top: 0.75pt solid var(--rule-light) !important;
+        line-height: 1.44;
+      }
+
+      td.footer a {
+        color: var(--ink-muted);
+        text-decoration: none;
+      }
+
+      td.footer a:hover {
+        text-decoration: underline;
+      }
+
+      @page {
+        size: letter;
+        margin: 0.2in 0.38in;
+      }
+
+      @media print {
+        body {
+          margin: 0;
+          padding: 0;
+          background-color: var(--paper);
+        }
+
+        .page {
+          max-width: none;
+          min-height: 0;
+          margin: 0;
+          padding: 0;
+          border: none;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <table class="resume-grid">
+        <colgroup>
+          <col class="col-date" />
+          <col class="col-main" />
+          <col class="col-loc" />
+        </colgroup>
+
+        <!-- Header -->
+        <tbody>
+          <tr>
+            <td colspan="3" class="name-banner">Jan Burgy, Ph.D.</td>
+          </tr>
+        </tbody>
+
+        <!-- Highlights of Qualification -->
+        <tbody class="keep-together">
+          <tr>
+            <td colspan="3" class="section-heading">Highlights of Qualification</td>
+          </tr>
+          <tr>
+            <td class="gutter"></td>
+            <td colspan="2" class="section-content-cell">
+              <ul class="resume-list sq-small">
+                <li>Senior quantitative developer and engineering leader with deep buy-side and sell-side experience building analytical platforms.</li>
+                <li>Track record coordinating large-scale modeling, optimization, and infrastructure efforts across quantitative and engineering teams.</li>
+                <li>Hands-on expertise spanning multiple asset classes, including equities, credit, rates, FX, and commodities.</li>
+                <li>Proven ability to translate investment and treasury objectives into concrete portfolios and risk models, including exotic risks.</li>
+                <li>Thorough command of Python, C, and C++, alongside extensive experience with optimization modeling, scripting, and query languages.</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td class="gutter"></td>
+            <td colspan="2" class="skills-cell">
+              <strong>Languages &amp; Systems:</strong> Python, C, C++, Zig, WebAssembly, SQL, Java, Bash &nbsp;|&nbsp;
+              <strong>Data &amp; Quantitative Stack:</strong> pandas, scipy.sparse, DuckDB, Parquet, CVXPY, marimo, AMPL, Gurobi
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Experience Heading -->
+        <tbody>
+          <tr>
+            <td colspan="3" class="section-heading">Experience</td>
+          </tr>
+        </tbody>
+
+        <!-- Carbon Point -->
+        <tbody class="keep-together">
+          <tr>
+            <td rowspan="3" class="date">Jan 2026–Present<a href="#fn-garden-leave" class="fn-ref" aria-label="Footnote">*</a></td>
+            <td class="org">Carbon Point <span class="org-note">(Airain LLC, sister company to G-Research)</span></td>
+            <td class="loc">Stamford, CT</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="role">Treasury Software Engineer</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Design and engineer quantitative Treasury Technology systems and analytical workflows supporting multi-currency operations.</li>
+                <li>Formulate linear programming and optimization models for multi-currency liquidity, funding, and interest-cost minimization.</li>
+                <li>Collaborate across Stamford and global G-Research engineering teams on treasury platform architecture and software development standards.</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Citadel -->
+        <tbody class="keep-together">
+          <tr>
+            <td rowspan="5" class="date">Oct 2019–Oct 2024<a href="#fn-garden-leave" class="fn-ref" aria-label="Footnote">*</a></td>
+            <td class="org">Citadel</td>
+            <td class="loc">New York, NY</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="role">Senior Engineer, Commodities (PCG) <span class="sub-dates">(Early 2023–Oct 2024)</span></td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Transitioned into a quantitative engineering seat within PCG supporting Citadel’s Commodities business across analytical modeling and production systems.</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" class="role sub-role-gap">Senior Engineer, Global Treasury <span class="sub-dates">(Oct 2019–Early 2023)</span></td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Hired and led a global team of 6 quantitative engineers.</li>
+                <li>Developed and deployed a collateral optimization framework for equity and credit products to minimize financing cost, margin requirement, contingent liquidity, and settlement risk, and maximize counterparty economics.</li>
+                <li>Introduced a domain-specific modeling language enabling non-technical users to directly audit and modify contractual agreements.</li>
+                <li>Transitioned the team to a modern, Python-centric data science platform leveraging engineering best practices.</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Barclays -->
+        <tbody class="keep-together">
+          <tr>
+            <td rowspan="3" class="date">2017–2019</td>
+            <td class="org">Barclays Chief Investment Office</td>
+            <td class="loc">New York, NY</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="role">Director</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Developed a mathematical framework to optimize capital allocation subject to regulatory constraints.</li>
+                <li>Built a consumer credit valuation model to improve the efficacy of proactive credit line increases on interest income.</li>
+                <li>Proposed a modeling approach to create a predictive model of career progression and improve recruiting.</li>
+                <li>Built a shared platform to support the complete lifecycle of structured transactions from origination to distribution.</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Goldman Sachs Prime Services -->
+        <tbody class="keep-together">
+          <tr>
+            <td rowspan="3" class="date">2012–2017</td>
+            <td class="org">Goldman Sachs Prime Services</td>
+            <td class="loc">New York, NY</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="role">Strat Vice President</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Designed, calibrated, implemented, and owned stress-based initial margin methodologies for Prime Brokerage and Clearing.</li>
+                <li>Led initiative to deliver interactive analytics to Prime Brokerage clients to increase or maintain market share.</li>
+                <li>Built Derivatives Clearing risk management platform integrated with straight-through processing trade entry.</li>
+                <li>Member of the Derivatives Clearing Risk Committee, responsible for setting risk and pricing policy.</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Goldman Sachs Divisional Risk -->
+        <tbody class="keep-together">
+          <tr>
+            <td rowspan="3" class="date">2010–2012</td>
+            <td class="org">Goldman Sachs Divisional Risk</td>
+            <td class="loc">New York, NY</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="role">Strat Vice President</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Worked directly for the Chief Risk Officer of the Securities Division.</li>
+                <li>Analyzed market risk across all business units; allocated and monitored risk limits set at the firmwide level.</li>
+                <li>Enhanced standard value-at-risk model to reflect asset liquidity.</li>
+                <li>Produced specialized analytics to monitor idiosyncratic risks across different business units and asset classes.</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Goldman Sachs Reinsurance Group -->
+        <tbody class="keep-together">
+          <tr>
+            <td rowspan="3" class="date">2005–2010</td>
+            <td class="org">Goldman Sachs Reinsurance Group</td>
+            <td class="loc">New York, NY</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="role">Strat Vice President (Associate until 2007)</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Built and maintained the analytics underlying most single-name products traded by the Longevity Markets desk, from simple insurance instruments to complex derivatives with equity, rates, and credit risk.</li>
+                <li>Developed new diffusive and jump-diffusive models to price longevity derivatives on independent lives.</li>
+                <li>Developed a risk management system for variable annuities with embedded guarantees.</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Allianz Suisse Insurance -->
+        <tbody class="keep-together">
+          <tr>
+            <td rowspan="3" class="date">2003–2005</td>
+            <td class="org">Allianz Suisse Insurance</td>
+            <td class="loc">Zürich, Switzerland</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="role">Actuary</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Priced individual life insurance products, contributed to an integrated electronic sales and policy administration platform, and built internal actuarial tooling.</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Education Heading -->
+        <tbody>
+          <tr>
+            <td colspan="3" class="section-heading">Education</td>
+          </tr>
+        </tbody>
+
+        <!-- FSU -->
+        <tbody class="keep-together">
+          <tr>
+            <td rowspan="2" class="date">1999–2003</td>
+            <td class="org">The Florida State University</td>
+            <td class="loc">Tallahassee, FL</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Ph.D., Physics (Condensed Matter Theory)</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- ETH Zürich -->
+        <tbody class="keep-together">
+          <tr>
+            <td rowspan="2" class="date">1994–1999</td>
+            <td class="org">Swiss Federal Institute of Technology (ETH Zürich)</td>
+            <td class="loc">Zürich, Switzerland</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="bullets-cell">
+              <ul class="resume-list sq-solid">
+                <li>Dipl. Phys. Ing. ETH (B.Sc. equivalent, Mathematical Physics)</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Open Source, Writing & Affiliations -->
+        <tbody class="keep-together">
+          <tr>
+            <td colspan="3" class="section-heading">Open Source, Writing &amp; Affiliations</td>
+          </tr>
+          <tr>
+            <td class="gutter"></td>
+            <td colspan="2" class="section-content-cell">
+              <ul class="resume-list sq-small">
+                <li><strong>Python Software Foundation:</strong> Voting Member.</li>
+                <li><strong>Open-Source Software:</strong> Author and maintainer of <em>sprog</em> (sparse matrix library for Python, published on GitHub and PyPI); implements Forth virtual machines and tail-call interpreters in Zig (<em>zorth</em>) and WebAssembly.</li>
+                <li><strong>Technical Writing:</strong> Maintains a personal technical blog series exploring programming language concepts, interpreters, regular expressions, Forth virtual machines, and tail call elimination.</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Footnote & Contact Footer -->
+        <tbody class="keep-together">
+          <tr>
+            <td colspan="3" class="footnote-cell" id="fn-garden-leave">
+              <p>
+                <strong>*</strong> Following resignation from Citadel in July 2024, the firm enforced a full 3-month notice period (working full time through October 18, 2024), followed by a 15-month garden leave / non-compete period concluding January 18, 2026, prior to joining Carbon Point on January 20, 2026.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="3" class="footer">
+              E-mail &bull; <a href="mailto:jburgy@gmail.com">jburgy@gmail.com</a><br />
+              Brooklyn, NY 11221
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>
